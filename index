@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Hệ thống đề xuất phương thức huyệt</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #2c3e50;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    }
+
+    label {
+      font-weight: bold;
+      display: block;
+      margin-top: 15px;
+    }
+
+    select, button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      background: #2c7be5;
+      color: white;
+      cursor: pointer;
+      margin-top: 20px;
+      font-size: 16px;
+    }
+
+    button:hover {
+      background: #1a68d1;
+    }
+
+    .result {
+      margin-top: 30px;
+      background: #f1f8ff;
+      padding: 15px;
+      border-radius: 8px;
+    }
+
+    .acupoint {
+      padding: 6px;
+      margin: 5px 0;
+      background: #ffffff;
+      border-left: 5px solid #2c7be5;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Hệ thống đề xuất phương thức huyệt</h1>
+
+<div class="container">
+
+  <label>Chọn hội chứng:</label>
+  <select id="syndrome">
+    <option value="can_khi_uat">Can khí uất</option>
+    <option value="phong_han">Phong hàn phạm phế</option>
+  </select>
+
+  <label>Chọn vùng châm:</label>
+  <select id="region">
+    <option value="dau">Đầu</option>
+    <option value="lung">Lưng</option>
+    <option value="chi_tren">Chi trên</option>
+    <option value="chi_duoi">Chi dưới</option>
+  </select>
+
+  <label>Chọn tư thế châm:</label>
+  <select id="position">
+    <option value="ngoi">Ngồi</option>
+    <option value="nam_ngua">Nằm ngửa</option>
+    <option value="nam_sap">Nằm sấp</option>
+  </select>
+
+  <button onclick="generateAcupoints()">Đề xuất phương thức huyệt</button>
+
+  <div class="result" id="result"></div>
+
+</div>
+
+<script>
+
+const acupointsDB = [
+  {name:"Hợp cốc", syndrome:"phong_han", region:"chi_tren", position:["ngoi","nam_ngua"], effect:"thanh_nhiet", score:3},
+  {name:"Khúc trì", syndrome:"phong_han", region:"chi_tren", position:["ngoi"], effect:"thanh_nhiet", score:2},
+  {name:"Thái xung", syndrome:"can_khi_uat", region:"chi_duoi", position:["nam_ngua"], effect:"so_can", score:3},
+  {name:"Can du", syndrome:"can_khi_uat", region:"lung", position:["nam_sap"], effect:"so_can", score:2},
+  {name:"Phong trì", syndrome:"phong_han", region:"dau", position:["nam_sap"], effect:"khu_phong", score:3},
+  {name:"Liệt khuyết", syndrome:"phong_han", region:"chi_tren", position:["ngoi","nam_ngua"], effect:"tuyen_phe", score:3}
+];
+
+function generateAcupoints() {
+
+  const syndrome = document.getElementById("syndrome").value;
+  const region = document.getElementById("region").value;
+  const position = document.getElementById("position").value;
+
+  let filtered = acupointsDB.filter(a => 
+      a.syndrome === syndrome &&
+      a.position.includes(position)
+  );
+
+  // ưu tiên vùng châm
+  filtered.forEach(a => {
+    if(a.region === region){
+      a.score += 2;
+    }
+  });
+
+  // loại trùng tác dụng (giữ điểm cao hơn)
+  const uniqueEffects = {};
+  filtered.forEach(a => {
+    if(!uniqueEffects[a.effect] || uniqueEffects[a.effect].score < a.score){
+      uniqueEffects[a.effect] = a;
+    }
+  });
+
+  let result = Object.values(uniqueEffects);
+
+  // sắp xếp theo score giảm dần
+  result.sort((a,b) => b.score - a.score);
+
+  // giới hạn tối đa 20 huyệt
+  result = result.slice(0,20);
+
+  const resultDiv = document.getElementById("result");
+  resultDiv.innerHTML = "<h3>Bộ huyệt đề xuất:</h3>";
+
+  result.forEach(a => {
+    resultDiv.innerHTML += `<div class="acupoint">${a.name} (Điểm: ${a.score})</div>`;
+  });
+
+  if(result.length === 0){
+    resultDiv.innerHTML = "Không tìm thấy huyệt phù hợp.";
+  }
+}
+
+</script>
+
+</body>
+</html>
